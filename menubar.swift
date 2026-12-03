@@ -139,6 +139,7 @@ class Handler: NSObject, NSMenuDelegate {
                                 action: nil, keyEquivalent: "")
             let sub = NSMenu()
             for (label, sel) in [("Review in \(setting("agent", "claude"))", #selector(review(_:))),
+                                 ("Open in browser", #selector(openURL(_:))),
                                  ("Copy URL", #selector(copyURL(_:))),
                                  ("Skip until it changes", #selector(skip(_:)))] {
                 let a = NSMenuItem(title: label, action: sel, keyEquivalent: "")
@@ -212,6 +213,12 @@ class Handler: NSObject, NSMenuDelegate {
             shell("python3 '\(candidates())' --reviewed '\(spec)'")
             DispatchQueue.main.async { poll() }
         }
+    }
+
+    @objc func openURL(_ sender: NSMenuItem) {
+        guard let i = sender.representedObject as? Int, i < rows.count,
+              let url = URL(string: rows[i].url) else { return }
+        NSWorkspace.shared.open(url)
     }
 
     // For running the review by hand instead of in a fresh session.
